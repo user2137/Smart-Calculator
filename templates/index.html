@@ -178,7 +178,14 @@
                 });
 
                 document.addEventListener("fullscreenchange", function () {
-                    if (!document.fullscreenElement && document.body.classList.contains("is-fullscreen")) {
+                    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (!fsEl && document.body.classList.contains("is-fullscreen")) {
+                        setFullscreenUI(false);
+                    }
+                });
+                document.addEventListener("webkitfullscreenchange", function () {
+                    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (!fsEl && document.body.classList.contains("is-fullscreen")) {
                         setFullscreenUI(false);
                     }
                 });
@@ -230,7 +237,8 @@
                 if (btnValue === "TOGGLE_THEME") {
                     const nextTheme = themeInput.value === "light" ? "dark" : "light";
                     themeInput.value = nextTheme;
-                    document.body.className = "theme-" + nextTheme;
+                    document.body.classList.remove("theme-light", "theme-dark");
+                    document.body.classList.add("theme-" + nextTheme);
                     themeBtn.innerHTML = nextTheme === "light" ? moonIcon : sunIcon;
                     return;
                 }

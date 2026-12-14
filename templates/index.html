@@ -71,7 +71,7 @@
                             <div class="main-text error-text">{{ error }}</div>
                         {% elif result %}
                             <div class="expression-text">{{ expression }}</div>
-                            <div class="main-text">{{ result }}</div>
+                            <div class="main-text">= {{ result }}</div>
                         {% else %}
                             <div class="expression-text">&nbsp;</div>
                             <div class="main-text">{{ expression if expression else "0" }}</div>
@@ -209,7 +209,7 @@
                     mainDisplay.classList.add("error-text");
                 } else if (result) {
                     exprDisplay.textContent = expression;
-                    mainDisplay.textContent = result;
+                    mainDisplay.textContent = "= " + result;
                     mainDisplay.classList.remove("error-text");
                 } else {
                     exprDisplay.innerHTML = "&nbsp;";

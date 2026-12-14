@@ -89,13 +89,15 @@ body {
 .top-bar {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
+    gap: 10px;
     padding-bottom: 14px;
     margin-bottom: 16px;
     border-bottom: 1px solid var(--divider-color);
 }
 
-.theme-toggle {
+.theme-toggle,
+.fullscreen-toggle {
     background-color: var(--toggle-bg);
     border: 1px solid var(--toggle-border);
     box-shadow: var(--toggle-shadow);
@@ -114,11 +116,13 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.fullscreen-toggle:hover {
     background-color: var(--toggle-hover);
 }
 
-.theme-toggle:active {
+.theme-toggle:active,
+.fullscreen-toggle:active {
     transform: scale(0.95);
 }
 
@@ -263,6 +267,10 @@ body {
 
 /* Tablets & Desktops */
 @media (min-width: 768px) {
+    .fullscreen-toggle {
+        display: none;
+    }
+
     .page-wrapper {
         max-width: 380px;
     }
@@ -274,4 +282,69 @@ body {
     .btn-equal {
         min-height: 146px;
     }
+}
+
+/* Mobile Fullscreen Auto-Fit Mode */
+body.is-fullscreen {
+    padding: 0;
+}
+
+body.is-fullscreen .page-wrapper {
+    max-width: 100%;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+}
+
+body.is-fullscreen .calculator-card {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+}
+
+body.is-fullscreen .calc-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+body.is-fullscreen .display-section {
+    flex: 0 0 auto;
+    min-height: 30dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+body.is-fullscreen .main-text {
+    font-size: clamp(2.2rem, 8vw, 3.2rem);
+}
+
+body.is-fullscreen .keypad-section {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px 22px;
+}
+
+body.is-fullscreen .buttons-grid {
+    flex: 1 1 auto;
+    height: 100%;
+    grid-template-rows: repeat(5, 1fr);
+    gap: 12px;
+}
+
+body.is-fullscreen .btn {
+    height: 100%;
+    min-height: 0;
+    font-size: clamp(1.2rem, 4.5vw, 1.55rem);
+}
+
+body.is-fullscreen .btn-equal {
+    height: 100%;
+    min-height: 0;
 }

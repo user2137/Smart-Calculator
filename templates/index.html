@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="theme-{{ theme }}">
+    <main class="page-wrapper">
+        <section class="calculator-card" aria-label="Smart Calculator">
+            <form method="POST" action="/" class="calc-form">
+                <!-- Persist expression, result, and theme across requests without JavaScript -->
+                <input type="hidden" name="expression" value="{{ expression }}">
+                <input type="hidden" name="last_result" value="{{ result }}">
+                <input type="hidden" name="theme" value="{{ theme }}">
+
+                <!-- Top Display Area -->
+                <div class="display-section">
+                    <div class="top-bar">
+                        <button
+                            type="submit"
+                            name="btn"
+                            value="TOGGLE_THEME"
+                            class="theme-toggle"
+                            aria-label="Toggle Light/Dark Theme"
+                            title="Switch Theme"
+                        >
+                            {% if theme == "light" %}
+                                <!-- Moon icon for switching to Dark Mode -->
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                                <span class="toggle-label">Dark</span>
+                            {% else %}
+                                <!-- Sun icon for switching to Light Mode -->
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                                <span class="toggle-label">Light</span>
+                            {% endif %}
+                        </button>
+                    </div>
+
+                    <div class="display" role="region" aria-live="polite" aria-label="Calculator Display">
+                        {% if error %}
+                            <div class="expression-text">{{ expression }}</div>
+                            <div class="main-text error-text">{{ error }}</div>
+                        {% elif result %}
+                            <div class="expression-text">{{ expression }}</div>
+                            <div class="main-text">{{ result }}</div>
+                        {% else %}
+                            <div class="expression-text">&nbsp;</div>
+                            <div class="main-text">{{ expression if expression else "0" }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Keypad Section -->
+                <div class="keypad-section">
+                    <div class="buttons-grid">
+                        <!-- Row 1 -->
+                        <button type="submit" name="btn" value="%" class="btn btn-top">%</button>
+                        <button type="submit" name="btn" value="×" class="btn btn-top">&times;</button>
+                        <button type="submit" name="btn" value="÷" class="btn btn-top">&divide;</button>
+                        <button type="submit" name="btn" value="DEL" class="btn btn-accent" aria-label="Delete Last">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                                <line x1="18" y1="9" x2="12" y2="15"></line>
+                                <line x1="12" y1="9" x2="18" y2="15"></line>
+                            </svg>
+                        </button>
+
+                        <!-- Row 2 -->
+                        <button type="submit" name="btn" value="7" class="btn btn-num">7</button>
+                        <button type="submit" name="btn" value="8" class="btn btn-num">8</button>
+                        <button type="submit" name="btn" value="9" class="btn btn-num">9</button>
+                        <button type="submit" name="btn" value="-" class="btn btn-accent">-</button>
+
+                        <!-- Row 3 -->
+                        <button type="submit" name="btn" value="4" class="btn btn-num">4</button>
+                        <button type="submit" name="btn" value="5" class="btn btn-num">5</button>
+                        <button type="submit" name="btn" value="6" class="btn btn-num">6</button>
+                        <button type="submit" name="btn" value="+" class="btn btn-accent">+</button>
+
+                        <!-- Row 4 -->
+                        <button type="submit" name="btn" value="1" class="btn btn-num">1</button>
+                        <button type="submit" name="btn" value="2" class="btn btn-num">2</button>
+                        <button type="submit" name="btn" value="3" class="btn btn-num">3</button>
+                        <button type="submit" name="btn" value="=" class="btn btn-accent btn-equal">=</button>
+
+                        <!-- Row 5 -->
+                        <button type="submit" name="btn" value="AC" class="btn btn-num btn-ac">AC</button>
+                        <button type="submit" name="btn" value="0" class="btn btn-num">0</button>
+                        <button type="submit" name="btn" value="." class="btn btn-num">.</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const form = document.querySelector(".calc-form");
+            const exprInput = form.querySelector('input[name="expression"]');
+            const resultInput = form.querySelector('input[name="last_result"]');
+            const themeInput = form.querySelector('input[name="theme"]');
+            const exprDisplay = form.querySelector(".expression-text");
+            const mainDisplay = form.querySelector(".main-text");
+            const themeBtn = form.querySelector(".theme-toggle");
+
+            const moonIcon =
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+                '</svg><span class="toggle-label">Dark</span>';
+
+            const sunIcon =
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="12" cy="12" r="5"></circle>' +
+                '<line x1="12" y1="1" x2="12" y2="3"></line>' +
+                '<line x1="12" y1="21" x2="12" y2="23"></line>' +
+                '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>' +
+                '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>' +
+                '<line x1="1" y1="12" x2="3" y2="12"></line>' +
+                '<line x1="21" y1="12" x2="23" y2="12"></line>' +
+                '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>' +
+                '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>' +
+                '</svg><span class="toggle-label">Light</span>';
+
+            form.addEventListener("submit", async function (event) {
+                if (!event.submitter) return;
+                event.preventDefault();
+
+                const btnValue = event.submitter.value;
+
+                try {
+                    const response = await fetch("/api/calc", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            expression: exprInput.value,
+                            last_result: resultInput.value,
+                            theme: themeInput.value,
+                            btn: btnValue,
+                        }),
+                    });
+
+                    if (!response.ok) return;
+                    const data = await response.json();
+
+                    exprInput.value = data.expression;
+                    resultInput.value = data.result;
+                    themeInput.value = data.theme;
+
+                    document.body.className = "theme-" + data.theme;
+                    themeBtn.innerHTML = data.theme === "light" ? moonIcon : sunIcon;
+
+                    if (data.error) {
+                        exprDisplay.textContent = data.expression;
+                        mainDisplay.textContent = data.error;
+                        mainDisplay.classList.add("error-text");
+                    } else if (data.result) {
+                        exprDisplay.textContent = data.expression;
+                        mainDisplay.textContent = data.result;
+                        mainDisplay.classList.remove("error-text");
+                    } else {
+                        exprDisplay.innerHTML = "&nbsp;";
+                        mainDisplay.textContent = data.expression || "0";
+                        mainDisplay.classList.remove("error-text");
+                    }
+                } catch (err) {
+                    form.submit();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

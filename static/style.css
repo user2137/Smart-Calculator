@@ -1,0 +1,275 @@
+/* Reset & Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Theme Variables */
+body.theme-light {
+    --page-bg: #dce3ec;
+    --card-bg: #f6f7f9;
+    --keypad-bg: #ffffff;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --toggle-color: #1f2937;
+    --toggle-bg: #ffffff;
+    --toggle-border: #e2e8f0;
+    --toggle-hover: #f1f5f9;
+    --toggle-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    --divider-color: rgba(15, 23, 42, 0.08);
+    --btn-top-bg: #d9dadb;
+    --btn-top-hover: #c9cbcd;
+    --btn-top-text: #1f2937;
+    --btn-num-bg: #515458;
+    --btn-num-hover: #424549;
+    --btn-num-text: #ffffff;
+    --btn-accent-bg: #ff9500;
+    --btn-accent-hover: #e68600;
+    --btn-accent-text: #ffffff;
+    --card-shadow: 0 24px 48px rgba(15, 23, 42, 0.14);
+}
+
+body.theme-dark {
+    --page-bg: #d6dde7;
+    --card-bg: #222a33;
+    --keypad-bg: #2a333d;
+    --text-primary: #ffffff;
+    --text-secondary: #9ca3af;
+    --toggle-color: #f8fafc;
+    --toggle-bg: #313b47;
+    --toggle-border: #435060;
+    --toggle-hover: #3b4756;
+    --toggle-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    --divider-color: rgba(255, 255, 255, 0.08);
+    --btn-top-bg: #d4d6d8;
+    --btn-top-hover: #e2e4e6;
+    --btn-top-text: #1f2937;
+    --btn-num-bg: #4b525a;
+    --btn-num-hover: #5a626b;
+    --btn-num-text: #ffffff;
+    --btn-accent-bg: #ff9500;
+    --btn-accent-hover: #e68600;
+    --btn-accent-text: #ffffff;
+    --card-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.page-wrapper {
+    width: 100%;
+    max-width: 370px;
+}
+
+/* Calculator Card */
+.calculator-card {
+    background-color: var(--card-bg);
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    border: 4px solid #ffffff;
+}
+
+/* Display Section */
+.display-section {
+    padding: 20px 24px 22px;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--divider-color);
+}
+
+.theme-toggle {
+    background-color: var(--toggle-bg);
+    border: 1px solid var(--toggle-border);
+    box-shadow: var(--toggle-shadow);
+    color: var(--toggle-color);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    gap: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.theme-toggle:hover {
+    background-color: var(--toggle-hover);
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+.display {
+    text-align: right;
+    min-height: 86px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+.expression-text {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-height: 24px;
+    margin-bottom: 6px;
+}
+
+.main-text {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+}
+
+.error-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #ef4444;
+}
+
+/* Keypad Section */
+.keypad-section {
+    background-color: var(--keypad-bg);
+    border-radius: 28px 28px 0 0;
+    padding: 22px 20px 24px;
+}
+
+.buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.btn {
+    border: none;
+    border-radius: 999px;
+    height: 64px;
+    font-size: 1.35rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s ease, background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.btn:active {
+    transform: scale(0.94);
+}
+
+/* Top Row Buttons (%, ×, ÷) */
+.btn-top {
+    background-color: var(--btn-top-bg);
+    color: var(--btn-top-text);
+}
+
+.btn-top:hover {
+    background-color: var(--btn-top-hover);
+}
+
+/* Number, AC, Decimal Buttons */
+.btn-num {
+    background-color: var(--btn-num-bg);
+    color: var(--btn-num-text);
+}
+
+.btn-num:hover {
+    background-color: var(--btn-num-hover);
+}
+
+.btn-ac {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Orange Accent Buttons (DEL, -, +, =) */
+.btn-accent {
+    background-color: var(--btn-accent-bg);
+    color: var(--btn-accent-text);
+    font-size: 1.5rem;
+}
+
+.btn-accent:hover {
+    background-color: var(--btn-accent-hover);
+}
+
+/* Tall Equal Button spanning 2 rows */
+.btn-equal {
+    grid-row: span 2;
+    height: 100%;
+    min-height: 142px;
+}
+
+/* Small Mobile Screens */
+@media (max-width: 380px) {
+    .page-wrapper {
+        max-width: 100%;
+    }
+
+    .display-section {
+        padding: 16px 18px 18px;
+    }
+
+    .keypad-section {
+        padding: 18px 14px 20px;
+    }
+
+    .buttons-grid {
+        gap: 10px;
+    }
+
+    .btn {
+        height: 56px;
+        font-size: 1.2rem;
+    }
+
+    .btn-equal {
+        min-height: 122px;
+    }
+
+    .main-text {
+        font-size: 2.1rem;
+    }
+}
+
+/* Tablets & Desktops */
+@media (min-width: 768px) {
+    .page-wrapper {
+        max-width: 380px;
+    }
+
+    .btn {
+        height: 66px;
+    }
+
+    .btn-equal {
+        min-height: 146px;
+    }
+}

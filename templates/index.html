@@ -135,49 +135,90 @@
                 '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>' +
                 '</svg><span class="toggle-label">Light</span>';
 
+            function renderDisplay(expression, result, error) {
+                if (error) {
+                    exprDisplay.textContent = expression;
+                    mainDisplay.textContent = error;
+                    mainDisplay.classList.add("error-text");
+                } else if (result) {
+                    exprDisplay.textContent = expression;
+                    mainDisplay.textContent = result;
+                    mainDisplay.classList.remove("error-text");
+                } else {
+                    exprDisplay.innerHTML = "&nbsp;";
+                    mainDisplay.textContent = expression || "0";
+                    mainDisplay.classList.remove("error-text");
+                }
+            }
+
+            let evalRequestId = 0;
+
             form.addEventListener("submit", async function (event) {
                 if (!event.submitter) return;
                 event.preventDefault();
 
                 const btnValue = event.submitter.value;
 
+                // Instant local UI updates so rapid taps never miss or lag
+                if (btnValue === "TOGGLE_THEME") {
+                    const nextTheme = themeInput.value === "light" ? "dark" : "light";
+                    themeInput.value = nextTheme;
+                    document.body.className = "theme-" + nextTheme;
+                    themeBtn.innerHTML = nextTheme === "light" ? moonIcon : sunIcon;
+                    return;
+                }
+
+                if (btnValue === "AC") {
+                    evalRequestId++;
+                    exprInput.value = "";
+                    resultInput.value = "";
+                    renderDisplay("", "", "");
+                    return;
+                }
+
+                if (btnValue === "DEL") {
+                    evalRequestId++;
+                    exprInput.value = exprInput.value.slice(0, -1);
+                    resultInput.value = "";
+                    renderDisplay(exprInput.value, "", "");
+                    return;
+                }
+
+                if (btnValue !== "=") {
+                    evalRequestId++;
+                    exprInput.value += btnValue;
+                    resultInput.value = "";
+                    renderDisplay(exprInput.value, "", "");
+                    return;
+                }
+
+                // Evaluate expression safely on Python Flask backend when '=' is pressed
+                const exprToEvaluate = exprInput.value;
+                if (!exprToEvaluate) return;
+
+                const currentId = ++evalRequestId;
                 try {
                     const response = await fetch("/api/calc", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
-                            expression: exprInput.value,
+                            expression: exprToEvaluate,
                             last_result: resultInput.value,
                             theme: themeInput.value,
-                            btn: btnValue,
+                            btn: "=",
                         }),
                     });
 
-                    if (!response.ok) return;
+                    if (!response.ok || currentId !== evalRequestId) return;
                     const data = await response.json();
 
                     exprInput.value = data.expression;
                     resultInput.value = data.result;
-                    themeInput.value = data.theme;
-
-                    document.body.className = "theme-" + data.theme;
-                    themeBtn.innerHTML = data.theme === "light" ? moonIcon : sunIcon;
-
-                    if (data.error) {
-                        exprDisplay.textContent = data.expression;
-                        mainDisplay.textContent = data.error;
-                        mainDisplay.classList.add("error-text");
-                    } else if (data.result) {
-                        exprDisplay.textContent = data.expression;
-                        mainDisplay.textContent = data.result;
-                        mainDisplay.classList.remove("error-text");
-                    } else {
-                        exprDisplay.innerHTML = "&nbsp;";
-                        mainDisplay.textContent = data.expression || "0";
-                        mainDisplay.classList.remove("error-text");
-                    }
+                    renderDisplay(data.expression, data.result, data.error);
                 } catch (err) {
-                    form.submit();
+                    if (currentId === evalRequestId) {
+                        renderDisplay(exprToEvaluate, "", "Error: Network issue");
+                    }
                 }
             });
         })();

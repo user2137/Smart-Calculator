@@ -109,6 +109,7 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    touch-action: manipulation;
     transition: background-color 0.15s ease, transform 0.1s ease;
     -webkit-tap-highlight-color: transparent;
 }
@@ -175,6 +176,7 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    touch-action: manipulation;
     transition: transform 0.08s ease, background-color 0.15s ease;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
